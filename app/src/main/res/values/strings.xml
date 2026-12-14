@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">PULSO</string>
+    <string name="nav_dashboard">Resumen</string>
+    <string name="nav_schedule">Horario</string>
+    <string name="nav_study">Estudio</string>
+    <string name="nav_goals">Objetivos</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="cd_pulse_logo">Logo de PULSO</string>
+    <string name="cd_prev_year">Año anterior</string>
+    <string name="cd_next_year">Año siguiente</string>
+    <string name="cd_edit">Editar</string>
+    <string name="cd_delete">Eliminar</string>
+    <string name="cd_add">Añadir</string>
+    <string name="cd_close">Cerrar</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Android Auto Backup rules for API 24-30 (Android 7.0 - Android 11).
+   Only backs up the validated PULSO local data file and its rolling backup,
+   excluding temporary (.tmp) and corrupted (.corrupt) artifacts.
+-->
+<full-backup-content>
+    <include domain="file" path="pulso_personal_v2.json" />
+    <include domain="file" path="pulso_personal_v2.bak" />
+</full-backup-content>

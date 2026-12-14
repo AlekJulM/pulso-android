@@ -1,0 +1,11 @@
+# Normalize line endings across Windows and Linux CI runners
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.jar binary
+*.keystore binary
+*.jks binary
+
+# GitHub Linguist language classification
+*.kt linguist-language=Kotlin
+*.kts linguist-language=Kotlin

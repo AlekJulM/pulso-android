@@ -1,0 +1,77 @@
+name: Build PULSO APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Test & Build Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Accept Android SDK licenses & install Android 36.1
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses > /dev/null
+          yes | "$SDKMANAGER" --install "platforms;android-36.1" "platforms;android-36" "platform-tools"
+          set -o pipefail
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Prepare debug signing keystore
+        env:
+          PULSO_DEBUG_KEYSTORE_BASE64: ${{ secrets.PULSO_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$PULSO_DEBUG_KEYSTORE_BASE64" ]; then
+            printf '%s' "$PULSO_DEBUG_KEYSTORE_BASE64" | base64 --decode > debug.keystore
+            echo "Using persistent debug.keystore from repository secret."
+          else
+            keytool -genkeypair \
+              -keystore debug.keystore \
+              -storepass android \
+              -keypass android \
+              -alias androiddebugkey \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=PULSO Debug,O=PULSO"
+            echo "Generated temporary debug.keystore for this build."
+          fi
+
+      - name: Run unit tests
+        run: gradle testDebugUnitTest --stacktrace
+
+      - name: Build signed debug APK
+        run: gradle assembleDebug --stacktrace
+
+      - name: Rename APK for easy download
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/PULSO-debug.apk
+
+      - name: Upload PULSO APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PULSO-APK
+          path: app/build/outputs/apk/debug/PULSO-debug.apk
+          retention-days: 30

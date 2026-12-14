@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Android 12+ (API 31+) data extraction rules for Google account cloud backup
+   and device-to-device migration. Strictly allowlists PULSO's persisted data files.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="pulso_personal_v2.json" />
+        <include domain="file" path="pulso_personal_v2.bak" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="pulso_personal_v2.json" />
+        <include domain="file" path="pulso_personal_v2.bak" />
+    </device-transfer>
+</data-extraction-rules>
